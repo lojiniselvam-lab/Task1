@@ -12,13 +12,13 @@ body {
     padding: 20px;
 }
 .container {
-    max-width: 650px;
+    max-width: 700px;
     margin: auto;
     background: white;
     padding: 20px;
     border-radius: 12px;
 }
-h1 { color: #173b70; text-align: center; }
+h1 { text-align: center; color: #173b70; }
 input {
     box-sizing: border-box;
     width: 100%;
@@ -27,21 +27,20 @@ input {
 }
 button {
     padding: 10px;
-    border: 0;
+    border: none;
     border-radius: 5px;
     color: white;
+    margin: 3px;
 }
 .add { background: #1769aa; width: 100%; }
+.edit { background: #e69b16; }
 .delete { background: #dc3545; }
 table {
     width: 100%;
     margin-top: 20px;
     border-collapse: collapse;
 }
-th, td {
-    border: 1px solid #ddd;
-    padding: 8px;
-}
+th, td { border: 1px solid #ddd; padding: 8px; }
 th { background: #1769aa; color: white; }
 </style>
 </head>
@@ -51,13 +50,13 @@ th { background: #1769aa; color: white; }
 
 <h1>Student Management System</h1>
 
-<h2>Add Student</h2>
+<h2>Add / Edit Student</h2>
 
 <input id="name" placeholder="Student Name">
 <input id="roll" placeholder="Roll Number">
 <input id="department" placeholder="Department">
 
-<button class="add" onclick="addStudent()">Add Student</button>
+<button class="add" onclick="addStudent()">Save Student</button>
 
 <h2>Student Details</h2>
 
@@ -65,7 +64,7 @@ th { background: #1769aa; color: white; }
 <thead>
 <tr>
 <th>Name</th>
-<th>Roll No</th>
+<th>Roll</th>
 <th>Department</th>
 <th>Action</th>
 </tr>
@@ -78,36 +77,7 @@ th { background: #1769aa; color: white; }
 <script>
 
 let students = JSON.parse(localStorage.getItem("students")) || [];
-
-function displayStudents() {
-    let list = document.getElementById("studentList");
-    list.innerHTML = "";
-
-    students.forEach(function(student, index) {
-        let row = document.createElement("tr");
-
-        [student.name, student.roll, student.department].forEach(function(value) {
-            let cell = document.createElement("td");
-            cell.textContent = value;
-            row.appendChild(cell);
-        });
-
-        let action = document.createElement("td");
-        let btn = document.createElement("button");
-
-        btn.textContent = "Delete";
-        btn.className = "delete";
-
-        btn.onclick = function() {
-            students.splice(index, 1);
-            saveStudents();
-        };
-
-        action.appendChild(btn);
-        row.appendChild(action);
-        list.appendChild(row);
-    });
-}
+let editIndex = -1;
 
 function saveStudents() {
     localStorage.setItem("students", JSON.stringify(students));
@@ -124,12 +94,72 @@ function addStudent() {
         return;
     }
 
-    students.push({name, roll, department});
+    let student = {name, roll, department};
+
+    if (editIndex === -1) {
+        students.push(student);
+    } else {
+        students[editIndex] = student;
+        editIndex = -1;
+    }
+
     saveStudents();
 
     document.getElementById("name").value = "";
     document.getElementById("roll").value = "";
     document.getElementById("department").value = "";
+}
+
+function editStudent(index) {
+    let student = students[index];
+
+    document.getElementById("name").value = student.name;
+    document.getElementById("roll").value = student.roll;
+    document.getElementById("department").value = student.department;
+
+    editIndex = index;
+}
+
+function deleteStudent(index) {
+    students.splice(index, 1);
+    saveStudents();
+}
+
+function displayStudents() {
+    let list = document.getElementById("studentList");
+    list.innerHTML = "";
+
+    students.forEach(function(student, index) {
+        let row = document.createElement("tr");
+
+        [student.name, student.roll, student.department].forEach(function(value) {
+            let cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        let action = document.createElement("td");
+
+        let editBtn = document.createElement("button");
+        editBtn.textContent = "Edit";
+        editBtn.className = "edit";
+        editBtn.onclick = function() {
+            editStudent(index);
+        };
+
+        let deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "delete";
+        deleteBtn.onclick = function() {
+            deleteStudent(index);
+        };
+
+        action.appendChild(editBtn);
+        action.appendChild(deleteBtn);
+        row.appendChild(action);
+
+        list.appendChild(row);
+    });
 }
 
 displayStudents();
