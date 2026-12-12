@@ -1,89 +1,120 @@
-
+ 
 <!DOCTYPE html>
 <html>
 <head>
     <title>Student Management System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <style>
         body {
-            font-family: Arial;
-            background: #f0f4f8;
+            font-family: Arial, sans-serif;
+            background: #eef3fa;
             margin: 0;
             padding: 20px;
         }
+
         h1 {
             text-align: center;
             color: #173b70;
         }
+
         .container {
             background: white;
             padding: 20px;
             border-radius: 12px;
-            max-width: 600px;
+            max-width: 650px;
             margin: auto;
+            box-shadow: 0 3px 12px #ccd5e0;
         }
+
         input {
-            width: 95%;
+            box-sizing: border-box;
+            width: 100%;
             padding: 12px;
             margin: 8px 0;
             border: 1px solid #ccc;
             border-radius: 6px;
         }
+
         button {
-            background: #1769aa;
-            color: white;
-            padding: 12px 20px;
+            padding: 10px 15px;
             border: none;
             border-radius: 6px;
+            color: white;
             cursor: pointer;
         }
+
+        .add {
+            background: #1769aa;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .delete {
+            background: #dc3545;
+        }
+
         table {
             width: 100%;
             margin-top: 20px;
             border-collapse: collapse;
         }
+
         th, td {
             border: 1px solid #ddd;
-            padding: 10px;
+            padding: 9px;
             text-align: left;
         }
+
         th {
             background: #1769aa;
             color: white;
         }
     </style>
 </head>
+
 <body>
 
 <h1>Student Management System</h1>
 
 <div class="container">
+
     <h2>Add Student</h2>
 
     <input id="name" placeholder="Student Name">
     <input id="roll" placeholder="Roll Number">
     <input id="department" placeholder="Department">
 
-    <button onclick="addStudent()">Add Student</button>
+    <button class="add" onclick="addStudent()">
+        Add Student
+    </button>
 
     <h2>Student Details</h2>
 
     <table>
-        <tr>
-            <th>Name</th>
-            <th>Roll No</th>
-            <th>Department</th>
-        </tr>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Roll No</th>
+                <th>Department</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
         <tbody id="studentList"></tbody>
     </table>
+
 </div>
 
 <script>
-function addStudent() {
-    let name = document.getElementById("name").value;
-    let roll = document.getElementById("roll").value;
-    let dept = document.getElementById("department").value;
 
-    if (name === "" || roll === "" || dept === "") {
+function addStudent() {
+
+    let name = document.getElementById("name").value.trim();
+    let roll = document.getElementById("roll").value.trim();
+    let dept = document.getElementById("department").value.trim();
+
+    if (!name || !roll || !dept) {
         alert("Please fill all details!");
         return;
     }
@@ -96,14 +127,30 @@ function addStudent() {
         row.appendChild(cell);
     });
 
+    let actionCell = document.createElement("td");
+
+    let deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+    deleteButton.className = "delete";
+
+    deleteButton.onclick = function() {
+        row.remove();
+    };
+
+    actionCell.appendChild(deleteButton);
+    row.appendChild(actionCell);
+
     document.getElementById("studentList").appendChild(row);
 
     document.getElementById("name").value = "";
     document.getElementById("roll").value = "";
     document.getElementById("department").value = "";
+
 }
+
 </script>
 
 </body>
-      </html>
+    </html>
+
       
