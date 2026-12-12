@@ -1,156 +1,139 @@
- 
+
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Student Management System</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Management System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #eef3fa;
-            margin: 0;
-            padding: 20px;
-        }
-
-        h1 {
-            text-align: center;
-            color: #173b70;
-        }
-
-        .container {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            max-width: 650px;
-            margin: auto;
-            box-shadow: 0 3px 12px #ccd5e0;
-        }
-
-        input {
-            box-sizing: border-box;
-            width: 100%;
-            padding: 12px;
-            margin: 8px 0;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-        }
-
-        button {
-            padding: 10px 15px;
-            border: none;
-            border-radius: 6px;
-            color: white;
-            cursor: pointer;
-        }
-
-        .add {
-            background: #1769aa;
-            width: 100%;
-            margin-top: 8px;
-        }
-
-        .delete {
-            background: #dc3545;
-        }
-
-        table {
-            width: 100%;
-            margin-top: 20px;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            border: 1px solid #ddd;
-            padding: 9px;
-            text-align: left;
-        }
-
-        th {
-            background: #1769aa;
-            color: white;
-        }
-    </style>
+<style>
+body {
+    font-family: Arial;
+    background: #eef3fa;
+    padding: 20px;
+}
+.container {
+    max-width: 650px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+}
+h1 { color: #173b70; text-align: center; }
+input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+}
+button {
+    padding: 10px;
+    border: 0;
+    border-radius: 5px;
+    color: white;
+}
+.add { background: #1769aa; width: 100%; }
+.delete { background: #dc3545; }
+table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+}
+th, td {
+    border: 1px solid #ddd;
+    padding: 8px;
+}
+th { background: #1769aa; color: white; }
+</style>
 </head>
 
 <body>
+<div class="container">
 
 <h1>Student Management System</h1>
 
-<div class="container">
+<h2>Add Student</h2>
 
-    <h2>Add Student</h2>
+<input id="name" placeholder="Student Name">
+<input id="roll" placeholder="Roll Number">
+<input id="department" placeholder="Department">
 
-    <input id="name" placeholder="Student Name">
-    <input id="roll" placeholder="Roll Number">
-    <input id="department" placeholder="Department">
+<button class="add" onclick="addStudent()">Add Student</button>
 
-    <button class="add" onclick="addStudent()">
-        Add Student
-    </button>
+<h2>Student Details</h2>
 
-    <h2>Student Details</h2>
-
-    <table>
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Roll No</th>
-                <th>Department</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-
-        <tbody id="studentList"></tbody>
-    </table>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Roll No</th>
+<th>Department</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="studentList"></tbody>
+</table>
 
 </div>
 
 <script>
 
-function addStudent() {
+let students = JSON.parse(localStorage.getItem("students")) || [];
 
+function displayStudents() {
+    let list = document.getElementById("studentList");
+    list.innerHTML = "";
+
+    students.forEach(function(student, index) {
+        let row = document.createElement("tr");
+
+        [student.name, student.roll, student.department].forEach(function(value) {
+            let cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        let action = document.createElement("td");
+        let btn = document.createElement("button");
+
+        btn.textContent = "Delete";
+        btn.className = "delete";
+
+        btn.onclick = function() {
+            students.splice(index, 1);
+            saveStudents();
+        };
+
+        action.appendChild(btn);
+        row.appendChild(action);
+        list.appendChild(row);
+    });
+}
+
+function saveStudents() {
+    localStorage.setItem("students", JSON.stringify(students));
+    displayStudents();
+}
+
+function addStudent() {
     let name = document.getElementById("name").value.trim();
     let roll = document.getElementById("roll").value.trim();
-    let dept = document.getElementById("department").value.trim();
+    let department = document.getElementById("department").value.trim();
 
-    if (!name || !roll || !dept) {
+    if (!name || !roll || !department) {
         alert("Please fill all details!");
         return;
     }
 
-    let row = document.createElement("tr");
-
-    [name, roll, dept].forEach(function(value) {
-        let cell = document.createElement("td");
-        cell.textContent = value;
-        row.appendChild(cell);
-    });
-
-    let actionCell = document.createElement("td");
-
-    let deleteButton = document.createElement("button");
-    deleteButton.textContent = "Delete";
-    deleteButton.className = "delete";
-
-    deleteButton.onclick = function() {
-        row.remove();
-    };
-
-    actionCell.appendChild(deleteButton);
-    row.appendChild(actionCell);
-
-    document.getElementById("studentList").appendChild(row);
+    students.push({name, roll, department});
+    saveStudents();
 
     document.getElementById("name").value = "";
     document.getElementById("roll").value = "";
     document.getElementById("department").value = "";
-
 }
 
+displayStudents();
+
 </script>
-
 </body>
-    </html>
-
-      
+</html>
